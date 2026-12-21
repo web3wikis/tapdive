@@ -1,0 +1,13 @@
+{
+  "name": "tapdive",
+  "version": "0.1.0",
+  "description": "The open-source OpenAI Skydive for your Android phone. Talk, it taps. No app to install on the phone. Web page, CLI and MCP server. Free with Gemini, or Claude, GPT, Groq or a local model.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "tapdive": "bin/tapdive.js" },
+  "files": ["bin", "src", "skills", "README.md", "LICENSE"],
+  "scripts": { "start": "node bin/tapdive.js", "test": "node --test test/*.test.mjs", "mcp": "node bin/tapdive.js mcp" },
+  "engines": { "node": ">=20" },
+  "keywords": ["skydive", "openai-skydive", "freefall", "android", "adb", "phone-agent", "mobile-agent", "computer-use", "mcp", "mcp-server", "voice-assistant", "gemini", "ollama", "agent"],
+  "repository": { "type": "git", "url": "https://github.com/web3wikis/tapdive" }
+}
