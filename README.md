@@ -9,7 +9,7 @@
 Say what you want. Tapdive looks at your phone's screen, taps, types and scrolls until it's done,<br>
 and stops to ask before anything is sent, paid or deleted. No app on the phone. One command on your computer.
 
-[**Quick start**](#quick-start) &nbsp;·&nbsp; [Let your coding agent drive the phone](#let-your-coding-agent-drive-the-phone-mcp) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Safety](#safety)
+[**Website**](https://web3wikis.github.io/tapdive/) &nbsp;·&nbsp; [**Quick start**](#quick-start) &nbsp;·&nbsp; [Let your coding agent drive the phone](#let-your-coding-agent-drive-the-phone-mcp) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Safety](#safety)
 
 [![MIT license](https://img.shields.io/badge/license-MIT-ffd400?style=flat-square)](LICENSE)
 ![Android](https://img.shields.io/badge/Android-any%20phone%20with%20USB%20debugging-2bd576?style=flat-square)

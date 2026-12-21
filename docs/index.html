@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapdive: the open-source Skydive for your Android phone</title>
+<meta name="description" content="Talk, and your Android phone does it. Tapdive looks at the screen, taps, types and scrolls until it's done, and asks before anything is sent, paid or deleted. Nothing to install on the phone. Open source, free with Gemini, MCP server for coding agents.">
+<meta property="og:title" content="Tapdive: talk, and your Android phone does it">
+<meta property="og:description" content="The open-source Skydive for your phone. Nothing to install on the phone. Asks before it sends or pays. Free with Gemini.">
+<meta property="og:image" content="https://web3wikis.github.io/tapdive/img/hero.png">
+<meta property="og:url" content="https://web3wikis.github.io/tapdive/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd400'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23111'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23111' stroke-width='4' opacity='.45'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg:#0b0d10; --bg2:#111419; --panel:#15181d; --line:#23272e; --ink:#f3f1ea; --dim:#8a93a3; --mute:#5c6470;
+    --y:#ffd400; --good:#2bd576; --bad:#ff6b5b; --violet:#b388ff; --blue:#4f8cff;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .grid-bg { background-image: linear-gradient(#14171b 1px, transparent 1px), linear-gradient(90deg, #14171b 1px, transparent 1px); background-size: 32px 32px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,13,16,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; font-size: 19px; }
+  .logo i { width: 28px; height: 28px; border-radius: 8px; background: var(--y); display: grid; place-items: center; }
+  .logo i::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #111; box-shadow: 0 0 0 5px rgba(17,17,17,.35); }
+  nav .links { display: flex; gap: 22px; margin-left: 8px; }
+  nav .links a { color: var(--dim); text-decoration: none; font-size: 15px; }
+  nav .links a:hover { color: var(--ink); }
+  .star { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 15px; background: var(--y); color: #111; padding: 9px 14px; border-radius: 10px; }
+  .star .n { background: rgba(0,0,0,.12); padding: 1px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+
+  /* hero */
+  .hero { padding: 72px 0 64px; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; right: -10%; top: -10%; width: 70%; height: 120%; background: radial-gradient(closest-side, rgba(255,212,0,.10), transparent); pointer-events: none; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; position: relative; }
+  .kicker { color: var(--y); font-weight: 700; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { font-size: clamp(64px, 9vw, 120px); line-height: .92; letter-spacing: -.055em; margin: 18px 0 22px; font-weight: 850; }
+  h1 span { color: var(--y); display: block; }
+  .lede { font-size: 21px; color: #c6cad2; max-width: 34ch; margin: 0 0 30px; }
+  .lede b { color: var(--ink); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; border-radius: 12px; padding: 14px 20px; font-size: 16px; }
+  .btn.primary { background: var(--y); color: #111; }
+  .btn.ghost { border: 1px solid var(--line); background: var(--panel); }
+  .cmd { margin-top: 26px; display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 15px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 12px 16px; }
+  .cmd .p { color: var(--mute); }
+  .copy { font: 600 13px/1 Inter, sans-serif; color: var(--dim); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+  .copy:hover { color: var(--ink); }
+  .models { margin-top: 18px; color: var(--mute); font-size: 14px; }
+
+  /* the phone demo */
+  .stage { position: relative; display: grid; justify-items: center; }
+  .bubble { position: absolute; top: 6px; left: -10px; z-index: 3; background: var(--y); color: #111; font-weight: 750; font-size: 18px; padding: 12px 20px 12px 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.4); transform-origin: left center; transition: transform .45s cubic-bezier(.2,.9,.3,1.3), opacity .3s; }
+  .bubble .mic { width: 30px; height: 30px; border-radius: 50%; background: #111; display: grid; place-items: center; }
+  .bubble .mic::after { content: ""; width: 8px; height: 13px; border-radius: 4px; background: var(--y); }
+  .bubble.off { transform: scale(.6); opacity: 0; }
+  .phone { width: 300px; height: 620px; border-radius: 46px; background: #050607; padding: 13px; box-shadow: 0 0 0 2px #2c3038, 0 40px 90px rgba(0,0,0,.55); position: relative; margin-top: 30px; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #f6f7f9; color: #15171a; transition: background .6s, color .6s; }
+  .screen.dark { background: #121417; color: var(--ink); }
+  .notch { position: absolute; top: 12px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #000; z-index: 2; }
+  .sbar { display: flex; justify-content: space-between; padding: 12px 22px 0; font-size: 12px; font-weight: 650; opacity: .7; }
+  .page { position: absolute; inset: 34px 0 0; padding: 18px 18px; transition: transform .45s cubic-bezier(.3,.8,.3,1), opacity .35s; }
+  .page.hide-right { transform: translateX(40%); opacity: 0; pointer-events: none; }
+  .page.hide-left { transform: translateX(-30%); opacity: 0; pointer-events: none; }
+  .page h3 { font-size: 30px; letter-spacing: -.02em; margin: 18px 4px 14px; }
+  .back { font-size: 14px; opacity: .6; margin: 10px 4px 0; }
+  .search { height: 38px; border-radius: 19px; background: rgba(127,127,127,.13); margin: 0 2px 14px; display: flex; align-items: center; padding: 0 16px; font-size: 13px; opacity: .8; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 10px 8px; border-radius: 14px; position: relative; }
+  .row .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .row .ic::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .row b { display: block; font-size: 14.5px; }
+  .row small { display: block; font-size: 12px; opacity: .6; }
+  .toggle { margin-left: auto; width: 44px; height: 26px; border-radius: 13px; background: rgba(127,127,127,.35); position: relative; transition: background .3s; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .3s; }
+  .toggle.on { background: var(--good); }
+  .toggle.on::after { transform: translateX(18px); }
+  .target { outline: 3px solid var(--y); outline-offset: 2px; }
+  .tap { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--y); z-index: 5; pointer-events: none; opacity: 0; box-shadow: 0 0 0 0 rgba(255,212,0,.6); }
+  .tap.go { animation: tap .9s ease-out; }
+  @keyframes tap { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255,212,0,.55); } 100% { opacity: 0; box-shadow: 0 0 0 36px rgba(255,212,0,0); } }
+  .feed { position: absolute; right: -40px; bottom: 40px; z-index: 3; width: 250px; background: rgba(21,24,29,.94); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  .feed div { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; color: var(--dim); transition: color .3s; }
+  .feed div::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; transform: translateY(-1px); }
+  .feed div.now { color: var(--ink); }
+  .feed div.now::before { background: var(--y); box-shadow: 0 0 0 4px rgba(255,212,0,.18); }
+  .feed div.ok { color: var(--ink); }
+  .feed div.ok::before { background: var(--good); }
+  .feed code { font-family: var(--mono); font-size: 11px; color: var(--mute); display: block; }
+
+  /* sections */
+  section { padding: 96px 0; border-top: 1px solid var(--line); }
+  .eyebrow { color: var(--y); font-weight: 700; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 12px; }
+  h2 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.04; letter-spacing: -.035em; margin: 0 0 16px; font-weight: 820; }
+  .sub { color: #b9bec7; font-size: 19px; max-width: 60ch; margin: 0 0 48px; }
+
+  .problem { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .card h4 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--dim); }
+  .vs .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+  .vs .tag.them { background: #22262d; color: var(--dim); }
+  .vs .tag.us { background: var(--y); color: #111; }
+  .vs ul { margin: 14px 0 0; padding: 0; list-style: none; }
+  .vs li { padding: 7px 0 7px 28px; position: relative; color: #c6cad2; }
+  .vs li::before { position: absolute; left: 0; top: 7px; font-weight: 800; }
+  .vs .them-c li::before { content: "✕"; color: var(--mute); }
+  .vs .us-c li::before { content: "✓"; color: var(--good); }
+
+  .loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; position: relative; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; position: relative; }
+  .step .num { font-family: var(--mono); font-size: 13px; color: var(--y); }
+  .step h4 { margin: 6px 0 8px; font-size: 19px; }
+  .step p { margin: 0; color: var(--dim); font-size: 15px; }
+  .ill { height: 130px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); margin-bottom: 18px; display: grid; place-items: center; overflow: hidden; }
+  .ill svg { width: 100%; height: 100%; }
+  .loopback { margin-top: 18px; display: flex; align-items: center; gap: 12px; color: var(--dim); font-size: 15px; }
+  .loopback svg { flex: none; }
+
+  .safety { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .confirm { background: var(--panel); border: 1px solid var(--y); border-radius: 22px; padding: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.35); max-width: 440px; }
+  .confirm .q { font-size: 21px; font-weight: 700; margin: 6px 0 18px; letter-spacing: -.01em; }
+  .confirm .meta { color: var(--dim); font-size: 13px; font-family: var(--mono); }
+  .confirm .btns { display: flex; gap: 10px; }
+  .confirm .btns span { padding: 11px 18px; border-radius: 12px; font-weight: 700; }
+  .confirm .yes { background: var(--y); color: #111; }
+  .confirm .no { border: 1px solid var(--line); }
+  .rules { display: grid; gap: 14px; }
+  .rule { display: flex; gap: 14px; }
+  .rule i { width: 34px; height: 34px; border-radius: 10px; background: #1d2026; display: grid; place-items: center; flex: none; font-style: normal; }
+  .rule b { display: block; }
+  .rule span { color: var(--dim); font-size: 15px; }
+
+  .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  pre { margin: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 16px; padding: 20px; overflow-x: auto; font: 14px/1.6 var(--mono); color: #d8dbe0; }
+  pre .k { color: var(--y); } pre .s { color: var(--good); } pre .c { color: var(--mute); }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tool { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .tool code { font-family: var(--mono); color: var(--y); font-size: 13.5px; }
+  .tool p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+
+  .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .start .card .n { width: 32px; height: 32px; border-radius: 50%; background: var(--y); color: #111; font-weight: 800; display: grid; place-items: center; margin-bottom: 14px; }
+  .start pre { margin-top: 14px; padding: 12px 14px; font-size: 13px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 15px; }
+  .chip.free { border-color: rgba(43,213,118,.5); }
+  .chip.free::after { content: " · free"; color: var(--good); font-weight: 600; }
+
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .faq .card h4 { font-size: 17px; }
+
+  .final { text-align: center; padding: 120px 0; }
+  .final h2 { font-size: clamp(42px, 6vw, 76px); }
+  .final p { color: var(--dim); max-width: 52ch; margin: 0 auto 32px; font-size: 19px; }
+  .final .btn.primary { font-size: 19px; padding: 18px 28px; }
+  footer { border-top: 1px solid var(--line); padding: 34px 0 48px; color: var(--mute); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; }
+  footer a { color: var(--dim); }
+
+  @media (max-width: 920px) {
+    .hero .wrap, .problem, .safety, .agents, .faq { grid-template-columns: 1fr; }
+    .loop, .start { grid-template-columns: 1fr 1fr; }
+    .feed { right: -6px; bottom: 20px; width: 220px; }
+    nav .links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .loop, .start, .tools { grid-template-columns: 1fr; }
+    .bubble { left: 0; font-size: 16px; }
+    .phone { transform: scale(.92); transform-origin: top center; }
+    .feed { position: relative; right: auto; bottom: auto; margin-top: -30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><i></i>Tapdive</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#safety">Safety</a>
+      <a href="#agents">For agents</a>
+      <a href="#start">Quick start</a>
+    </div>
+    <a class="star" href="https://github.com/web3wikis/tapdive" target="_blank" rel="noopener">★ Star <span class="n" data-stars>on GitHub</span></a>
+  </div>
+</nav>
+
+<header class="hero grid-bg">
+  <div class="wrap">
+    <div>
+      <div class="kicker">The open-source Skydive for Android</div>
+      <h1>Talk.<span>It taps.</span></h1>
+      <p class="lede">Say what you want, and your phone does it. Tapdive looks at the screen, taps, types and scrolls until it's done, and <b>asks before anything is sent, paid or deleted.</b> Nothing to install on the phone.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://github.com/web3wikis/tapdive" target="_blank" rel="noopener">★ Star on GitHub</a>
+        <a class="btn ghost" href="#start">Get started in 2 minutes</a>
+      </div>
+      <div class="cmd"><span><span class="p">$</span> npx -y github:web3wikis/tapdive</span><button class="copy" data-copy="npx -y github:web3wikis/tapdive">Copy</button></div>
+      <div class="models">Free with Gemini · or GPT, Claude, Groq, OpenRouter, Ollama · MIT licensed</div>
+    </div>
+
+    <div class="stage" aria-label="Animated demo: saying turn on dark mode makes the phone open Settings, tap Display and switch on Dark theme">
+      <div class="bubble off" id="bubble"><span class="mic"></span><span id="said">“Turn on dark mode”</span></div>
+      <div class="phone">
+        <div class="screen" id="screen">
+          <div class="notch"></div>
+          <div class="sbar"><span>9:41</span><span>82%</span></div>
+          <div class="page" id="p-home">
+            <h3>Settings</h3>
+            <div class="search">Search settings</div>
+            <div class="row"><span class="ic" style="color:var(--blue);background:rgba(79,140,255,.16)"></span><div><b>Network &amp; internet</b><small>Wi-Fi, mobile data</small></div></div>
+            <div class="row"><span class="ic" style="color:var(--good);background:rgba(43,213,118,.16)"></span><div><b>Connected devices</b><small>Bluetooth, pairing</small></div></div>
+            <div class="row"><span class="ic" style="color:#ff9f43;background:rgba(255,159,67,.16)"></span><div><b>Apps</b><small>Recent apps, default apps</small></div></div>
+            <div class="row"><span class="ic" style="color:var(--bad);background:rgba(255,107,91,.16)"></span><div><b>Notifications</b><small>Notification history</small></div></div>
+            <div class="row" id="r-display"><span class="ic" style="color:var(--violet);background:rgba(179,136,255,.18)"></span><div><b>Display</b><small>Dark theme, font size</small></div></div>
+            <div class="row"><span class="ic" style="color:#4fd1c5;background:rgba(79,209,197,.16)"></span><div><b>Sound &amp; vibration</b><small>Volume, haptics</small></div></div>
+          </div>
+          <div class="page hide-right" id="p-display">
+            <div class="back">‹ Settings</div>
+            <h3>Display</h3>
+            <div class="row"><div><b>Brightness level</b><small>Adaptive</small></div></div>
+            <div class="row" id="r-dark"><div><b>Dark theme</b><small>Easier on the eyes at night</small></div><span class="toggle" id="tg"></span></div>
+            <div class="row"><div><b>Font size</b><small>Default</small></div></div>
+            <div class="row"><div><b>Screen timeout</b><small>After 1 minute</small></div></div>
+          </div>
+          <span class="tap" id="tap"></span>
+        </div>
+      </div>
+      <div class="feed" id="feed">
+        <div data-i="0">Opening Settings<code>open_app com.android.settings</code></div>
+        <div data-i="1">Tapping Display<code>tap 540, 1508</code></div>
+        <div data-i="2">Turning on Dark theme<code>tap 948, 742</code></div>
+        <div data-i="3">Done. Dark theme is on.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Why it exists</div>
+    <h2>Skydive drives your computer.<br>Your life is on your phone.</h2>
+    <p class="sub">OpenAI's Skydive and every open-source clone since then watch your desktop and click for you. None of them can touch the phone in your hand. Tapdive can.</p>
+    <div class="problem vs">
+      <div class="card them-c"><span class="tag them">Desktop agents</span><h4>Skydive, Freefall, OpenSky, DeskDive</h4>
+        <ul><li>Only control the computer they run on</li><li>Need an app and screen permissions on that machine</li><li>Can't set your alarm, reply in WhatsApp or change a phone setting</li></ul></div>
+      <div class="card us-c"><span class="tag us">Tapdive</span><h4>Your Android phone, by voice</h4>
+        <ul><li>Drives the phone: apps, settings, forms, Maps, music</li><li>Nothing installed on the phone, just USB or Wi-Fi debugging</li><li>Stops and asks before sending, paying or deleting</li><li>Doubles as an MCP server for your coding agent</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>One look, one action, again.</h2>
+    <p class="sub">No scripts, no recorded macros. Every step starts from a fresh screenshot, so it never taps on a screen that has moved on.</p>
+    <div class="loop">
+      <div class="step">
+        <div class="ill"><svg viewBox="0 0 240 130"><rect x="40" y="38" width="160" height="54" rx="27" fill="#ffd400"/><circle cx="68" cy="65" r="15" fill="#111"/><rect x="64" y="56" width="8" height="13" rx="4" fill="#ffd400"/><text x="92" y="71" font-size="15" font-weight="700" fill="#111" font-family="Inter, sans-serif">“Set an alarm”</text><path d="M48 102 q10 -8 20 0 t20 0 t20 0" stroke="#ffd400" stroke-width="2" fill="none" opacity=".5"/></svg></div>
+        <div class="num">01</div><h4>You say it</h4><p>Talk into the page on your computer, or type. Any language.</p>
+      </div>
+      <div class="step">
+        <div class="ill"><svg viewBox="0 0 240 130"><rect x="95" y="12" width="50" height="106" rx="9" fill="#050607" stroke="#2c3038" stroke-width="2"/><rect x="100" y="18" width="40" height="94" rx="5" fill="#1d2026"/><rect x="105" y="30" width="22" height="4" rx="2" fill="#8a93a3"/><rect x="105" y="44" width="30" height="8" rx="4" fill="#2c3038"/><rect x="105" y="58" width="30" height="8" rx="4" fill="#2c3038"/><rect x="105" y="72" width="30" height="8" rx="4" fill="#ffd400" opacity=".8"/><path d="M60 65 h30 M150 65 h30" stroke="#ffd400" stroke-width="2" stroke-dasharray="4 5"/><text x="20" y="69" font-size="12" fill="#8a93a3" font-family="monospace">adb</text><text x="186" y="69" font-size="12" fill="#8a93a3" font-family="monospace">AI</text></svg></div>
+        <div class="num">02</div><h4>It looks</h4><p>A screenshot goes to the AI you picked, with your goal and the steps so far.</p>
+      </div>
+      <div class="step">
+        <div class="ill"><svg viewBox="0 0 240 130"><rect x="24" y="22" width="192" height="86" rx="10" fill="#0b0d10" stroke="#23272e"/><text x="38" y="46" font-size="12" fill="#5c6470" font-family="monospace">{</text><text x="50" y="64" font-size="12" font-family="monospace"><tspan fill="#ffd400">"action"</tspan><tspan fill="#d8dbe0">: </tspan><tspan fill="#2bd576">"tap"</tspan><tspan fill="#d8dbe0">,</tspan></text><text x="50" y="82" font-size="12" font-family="monospace"><tspan fill="#ffd400">"say"</tspan><tspan fill="#d8dbe0">: </tspan><tspan fill="#2bd576">"Tapping Clock"</tspan></text><text x="38" y="100" font-size="12" fill="#5c6470" font-family="monospace">}</text></svg></div>
+        <div class="num">03</div><h4>It picks one action</h4><p>Tap, type, swipe, back, or open an app directly by its package name.</p>
+      </div>
+      <div class="step">
+        <div class="ill"><svg viewBox="0 0 240 130"><rect x="95" y="12" width="50" height="106" rx="9" fill="#050607" stroke="#2c3038" stroke-width="2"/><rect x="100" y="18" width="40" height="94" rx="5" fill="#1d2026"/><circle cx="120" cy="70" r="20" fill="#ffd400" opacity=".14"/><circle cx="120" cy="70" r="11" fill="#ffd400" opacity=".3"/><circle cx="120" cy="70" r="5" fill="#ffd400"/><text x="22" y="122" font-size="11" fill="#5c6470" font-family="monospace">input tap 540 1508</text></svg></div>
+        <div class="num">04</div><h4>The phone does it</h4><p>adb taps the exact spot. Then it looks again, until the goal is done.</p>
+      </div>
+    </div>
+    <div class="loopback"><svg width="38" height="20" viewBox="0 0 38 20"><path d="M34 4 H8 a6 6 0 0 0 0 12 H22" stroke="#ffd400" stroke-width="2" fill="none"/><path d="M28 0 l6 4 l-6 4" stroke="#ffd400" stroke-width="2" fill="none"/></svg>Repeats until it says done, or stops to ask you something.</div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap safety">
+    <div>
+      <div class="eyebrow">Safety first</div>
+      <h2>It asks before it acts on anything that matters.</h2>
+      <p class="sub">Your phone holds your messages, money and accounts. Tapdive treats them that way.</p>
+      <div class="rules">
+        <div class="rule"><i>✋</i><div><b>Asks first</b><span>Before it sends, posts, calls, pays, buys, books, deletes, or changes a password or privacy setting.</span></div></div>
+        <div class="rule"><i>🔒</i><div><b>Never types your secrets</b><span>Passwords, PINs, card numbers and one-time codes are always yours to type.</span></div></div>
+        <div class="rule"><i>🛑</i><div><b>Stops on scams</b><span>A stranger asking for money, codes or remote access ends the task with a warning.</span></div></div>
+        <div class="rule"><i>🏠</i><div><b>Stays on your machine</b><span>The control page listens on 127.0.0.1 only. Screenshots go only to the AI you chose.</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="confirm">
+        <div class="meta">confirm · tap 980, 2210</div>
+        <div class="q">Send “running ten minutes late” to Sam on WhatsApp?</div>
+        <div class="btns"><span class="yes">Yes, send it</span><span class="no">No</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="agents">
+  <div class="wrap">
+    <div class="eyebrow">For developers and agents</div>
+    <h2>Give your coding agent a phone.</h2>
+    <p class="sub">Tapdive is also an MCP server. Add it to Cursor, Codex, Windsurf or any MCP client, and your agent can look at the phone and drive it, with no extra AI key. Test your own Android app by describing the flow in plain words.</p>
+    <div class="agents">
+      <pre><span class="c">// mcp.json</span>
+{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"tapdive"</span>: {
+      <span class="k">"command"</span>: <span class="s">"npx"</span>,
+      <span class="k">"args"</span>: [<span class="s">"-y"</span>, <span class="s">"github:web3wikis/tapdive"</span>, <span class="s">"mcp"</span>]
+    }
+  }
+}</pre>
+      <div class="tools">
+        <div class="tool"><code>phone_screenshot</code><p>See the screen</p></div>
+        <div class="tool"><code>phone_tap</code><p>Tap or long-press x, y</p></div>
+        <div class="tool"><code>phone_type</code><p>Type into a field</p></div>
+        <div class="tool"><code>phone_swipe</code><p>Scroll any direction</p></div>
+        <div class="tool"><code>phone_key</code><p>Back, home, enter</p></div>
+        <div class="tool"><code>phone_open_app</code><p>Open by package name</p></div>
+        <div class="tool"><code>phone_apps</code><p>List installed apps</p></div>
+        <div class="tool"><code>phone_do</code><p>Hand off a whole goal</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="eyebrow">Quick start</div>
+    <h2>Two minutes to your first tap.</h2>
+    <p class="sub">You need an Android phone, a computer with Node 20+ and adb, and a free Gemini key.</p>
+    <div class="start">
+      <div class="card"><div class="n">1</div><h4>Turn on USB debugging</h4><p>Settings › About phone › tap Build number 7 times. Then Developer options › USB debugging. Plug in and tap Allow. Android 11+ can pair over Wi-Fi instead.</p></div>
+      <div class="card"><div class="n">2</div><h4>Get a free AI key</h4><p>Sign in at aistudio.google.com/apikey with any Google account. No card needed.</p><pre>export GEMINI_API_KEY=your-key</pre></div>
+      <div class="card"><div class="n">3</div><h4>Run it and talk</h4><p>The control page opens in your browser. Tap the mic and say what you want.</p><pre>npx -y github:web3wikis/tapdive</pre></div>
+    </div>
+    <p style="margin-top:28px;color:var(--dim)">Prefer the terminal? <code style="font-family:var(--mono);color:var(--ink)">npx -y github:web3wikis/tapdive "turn on battery saver"</code></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Any model</div>
+    <h2>Bring the AI you like.</h2>
+    <p class="sub">Start free, switch with one setting, or keep everything offline with a local model.</p>
+    <div class="chips"><span class="chip free">Gemini</span><span class="chip free">Groq</span><span class="chip free">OpenRouter</span><span class="chip free">Ollama</span><span class="chip free">LM Studio</span><span class="chip">GPT</span><span class="chip">Claude</span><span class="chip">vLLM</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Questions</div>
+    <h2>Good to know.</h2>
+    <div class="faq">
+      <div class="card"><h4>Does it work on iPhone?</h4><p>Not yet. iOS doesn't let a computer tap the screen without Apple's developer tools. iPhone support is first on the roadmap.</p></div>
+      <div class="card"><h4>Do I need to root my phone?</h4><p>No. USB debugging, which every Android phone has, is enough.</p></div>
+      <div class="card"><h4>What does it cost?</h4><p>Tapdive is free and open source. Gemini's free plan covers everyday use, and a local model costs nothing.</p></div>
+      <div class="card"><h4>Stuck on a screen nothing can control?</h4><p>Like a TV menu or an ATM? Try the sibling project <a href="https://github.com/web3wikis/overshoulder">Overshoulder</a>: point your phone at it and get an arrow on the button.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final grid-bg">
+  <div class="wrap">
+    <h2>Your phone, by voice.<br><span style="color:var(--y)">Open source.</span></h2>
+    <p>If you'd use an agent that drives your phone, a star helps other people find it, and tells us what to build next.</p>
+    <a class="btn primary" href="https://github.com/web3wikis/tapdive" target="_blank" rel="noopener">★ Star Tapdive on GitHub <span class="n" data-stars style="background:rgba(0,0,0,.12);padding:1px 8px;border-radius:6px"></span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Tapdive · MIT license · not affiliated with OpenAI</span>
+    <span><a href="https://github.com/web3wikis/tapdive">GitHub</a> · <a href="https://github.com/web3wikis/tapdive/issues">Report a bug</a> · <a href="https://github.com/web3wikis/overshoulder">Overshoulder</a></span>
+  </div>
+</footer>
+
+<script>
+// Star count, so the button shows proof once people start starring.
+fetch('https://api.github.com/repos/web3wikis/tapdive').then((r) => r.ok ? r.json() : null).then((d) => {
+  if (!d || typeof d.stargazers_count !== 'number') return;
+  const n = d.stargazers_count;
+  document.querySelectorAll('[data-stars]').forEach((el) => { el.textContent = n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); });
+}).catch(() => {});
+
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500); });
+}));
+
+// The hero demo: say it, open Settings, tap Display, tap Dark theme, done.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.getElementById('screen').classList.add('dark'); document.getElementById('bubble').classList.remove('off'); return; }
+  const $ = (id) => document.getElementById(id);
+  const screen = $('screen'), home = $('p-home'), disp = $('p-display'), tap = $('tap'), tg = $('tg'), bubble = $('bubble');
+  const feed = [...document.querySelectorAll('#feed div')];
+  const mark = (i) => feed.forEach((d, j) => { d.className = j < i ? 'ok' : j === i ? 'now' : ''; });
+  const tapAt = (el) => {
+    const s = screen.getBoundingClientRect(), r = el.getBoundingClientRect();
+    tap.style.left = (r.left - s.left + r.width * 0.72) + 'px';
+    tap.style.top = (r.top - s.top + r.height / 2) + 'px';
+    el.classList.add('target');
+    tap.classList.remove('go'); void tap.offsetWidth; tap.classList.add('go');
+    setTimeout(() => el.classList.remove('target'), 700);
+  };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function run() {
+    for (;;) {
+      screen.classList.remove('dark'); tg.classList.remove('on');
+      home.className = 'page'; disp.className = 'page hide-right'; mark(-1); bubble.classList.add('off');
+      await wait(900); bubble.classList.remove('off');
+      await wait(1200); mark(0);
+      await wait(1100); mark(1); tapAt($('r-display'));
+      await wait(700); home.className = 'page hide-left'; disp.className = 'page';
+      await wait(1200); mark(2); tapAt($('tg'));
+      await wait(350); tg.classList.add('on'); screen.classList.add('dark');
+      await wait(700); mark(3); feed[3].className = 'ok';
+      await wait(3200);
+    }
+  }
+  run();
+})();
+</script>
+</body>
+</html>
