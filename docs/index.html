@@ -86,14 +86,14 @@
   .tap { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--y); z-index: 5; pointer-events: none; opacity: 0; box-shadow: 0 0 0 0 rgba(255,212,0,.6); }
   .tap.go { animation: tap .9s ease-out; }
   @keyframes tap { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(255,212,0,.55); } 100% { opacity: 0; box-shadow: 0 0 0 36px rgba(255,212,0,0); } }
-  .feed { position: absolute; right: -40px; bottom: 40px; z-index: 3; width: 250px; background: rgba(21,24,29,.94); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
-  .feed div { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; color: var(--dim); transition: color .3s; }
+  .feed { position: absolute; right: -70px; bottom: 6px; z-index: 3; width: 228px; background: rgba(21,24,29,.94); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+  .feed div { display: grid; grid-template-columns: 8px 1fr; column-gap: 10px; align-items: baseline; padding: 4px 0; color: var(--dim); transition: color .3s; }
   .feed div::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; transform: translateY(-1px); }
   .feed div.now { color: var(--ink); }
   .feed div.now::before { background: var(--y); box-shadow: 0 0 0 4px rgba(255,212,0,.18); }
   .feed div.ok { color: var(--ink); }
   .feed div.ok::before { background: var(--good); }
-  .feed code { font-family: var(--mono); font-size: 11px; color: var(--mute); display: block; }
+  .feed code { font-family: var(--mono); font-size: 11px; color: var(--mute); grid-column: 2; }
 
   /* sections */
   section { padding: 96px 0; border-top: 1px solid var(--line); }
@@ -169,7 +169,7 @@
   @media (max-width: 920px) {
     .hero .wrap, .problem, .safety, .agents, .faq { grid-template-columns: 1fr; }
     .loop, .start { grid-template-columns: 1fr 1fr; }
-    .feed { right: -6px; bottom: 20px; width: 220px; }
+    .feed { right: -6px; bottom: 6px; width: 220px; }
     nav .links { display: none; }
   }
   @media (max-width: 560px) {
@@ -238,10 +238,10 @@
         </div>
       </div>
       <div class="feed" id="feed">
-        <div data-i="0">Opening Settings<code>open_app com.android.settings</code></div>
-        <div data-i="1">Tapping Display<code>tap 540, 1508</code></div>
-        <div data-i="2">Turning on Dark theme<code>tap 948, 742</code></div>
-        <div data-i="3">Done. Dark theme is on.</div>
+        <div data-i="0"><span>Opening Settings</span><code>open_app com.android.settings</code></div>
+        <div data-i="1"><span>Tapping Display</span><code>tap 540, 1508</code></div>
+        <div data-i="2"><span>Turning on Dark theme</span><code>tap 948, 742</code></div>
+        <div data-i="3"><span>Done. Dark theme is on.</span></div>
       </div>
     </div>
   </div>
@@ -394,7 +394,7 @@
 <script>
 // Star count, so the button shows proof once people start starring.
 fetch('https://api.github.com/repos/web3wikis/tapdive').then((r) => r.ok ? r.json() : null).then((d) => {
-  if (!d || typeof d.stargazers_count !== 'number') return;
+  if (!d || typeof d.stargazers_count !== 'number' || d.stargazers_count < 10) return;
   const n = d.stargazers_count;
   document.querySelectorAll('[data-stars]').forEach((el) => { el.textContent = n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); });
 }).catch(() => {});
